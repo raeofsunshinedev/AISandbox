@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "error.h"
+#include "perceptron.h"
 
 void none(uint32_t parallels, uint32_t count){
     printf("No test selected\n");
@@ -18,6 +19,7 @@ void none(uint32_t parallels, uint32_t count){
 
 void (*tests[])(uint32_t parallels, uint32_t count) = {
     none,
+    p_disc_tf,
 };
 
 int main(int argc, char **argv){
@@ -44,12 +46,14 @@ int main(int argc, char **argv){
                 break;
             }
     }
+    
     if(count <= 0){
         printf("Error: Must run at least 1 agent. Selected: %d. Nothing to do.\n", count);
         exit(ERR_NONE);
     }
     if(parallels <= 0){
         printf("Error: Must run at least one agent at a time! Selected: %d. Nothing to do.\n", parallels);
+        exit(ERR_NONE);
     }
     
     if(parallels > count){
@@ -58,7 +62,7 @@ int main(int argc, char **argv){
     }
     
     if(runtype > (int)(sizeof(tests) / sizeof(void (*)) - 1)){
-        printf("Invalid test selected\nSelected %c\nMax:%c\n", 'a' + runtype, 'a' + (char)(sizeof(tests) / sizeof(void (*)) - 1));
+        printf("Invalid test selected\nSelected %c\nMax:%c\n", 'a' + runtype - 1, 'a' + (char)(sizeof(tests) / sizeof(void (*)) - 2));
         exit(0);
     }
     

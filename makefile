@@ -1,5 +1,5 @@
 CC := gcc
-CFLAGS := -Wall -Wextra -g
+CFLAGS := -Wall -Wextra -g -O3 -Wpedantic
 
 SRC_DIR := src
 OBJ_DIR := obj
