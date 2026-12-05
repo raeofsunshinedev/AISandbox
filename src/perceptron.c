@@ -9,6 +9,10 @@
 
 #include "perceptron.h"
 
+double activate(double input){
+    return tanh(input);
+}
+
 void p_init_t(p_model_t *model, uint32_t layer_count, uint32_t layer_sizes[]){
     model->layer_count = layer_count;
     model->layers = malloc(sizeof(p_layer_t) * layer_count);
@@ -16,15 +20,34 @@ void p_init_t(p_model_t *model, uint32_t layer_count, uint32_t layer_sizes[]){
     //give connections for the input layer, initialize hidden layers, ignore output layer
     for(int i = 0; i < layer_count; i++){
         if(i < layer_count - 1){
-            model->layers[i].connections = malloc(sizeof(double) * layer_sizes[i + 1]);
-            for(int j = 0; j < layer_sizes[i + 1]; j++){
+            model->layers[i].connections = malloc(sizeof(double) * layer_sizes[i + 1] * layer_sizes[i]);
+            for(int j = 0; j < (layer_sizes[i + 1] * layer_sizes[i]); j++){
                 double scaled = (double)rand() / (double)RAND_MAX * 2 - 1;
                 model->layers[i].connections[j] = scaled;
             }
         }
         
-        if(i != 0){
+        model->layers[i].neurons = malloc(sizeof(double) * layer_sizes[i]);
+        model->layers[i].neuron_count = layer_sizes[i];
+        for (int j = 0; j < layer_sizes[i]; j++){
+            double scaled = (double)rand() / (double)RAND_MAX * 2 - 1;
+            model->layers[i].neurons[j] = scaled;
         }
+    }
+}
+
+double **p_disc_tf_gen_dataset(uint32_t count){
+    //two values
+    double **dataset = malloc(sizeof(double *) * 2);
+    dataset[0] = malloc(sizeof(double) * count);
+    dataset[1] = malloc(sizeof(double) * count);
+    for(uint32_t i = 0; i < count; i++){
+        double scaled = (double)rand() / (double)RAND_MAX * 1;
+        dataset[0][i] = scaled;
+    }
+    for(uint32_t i = 0; i < count; i++){
+        double scaled = (double)rand() / (double)RAND_MAX * 1;
+        dataset[1][i] = scaled;
     }
 }
 
@@ -42,4 +65,6 @@ void p_disc_tf(uint32_t parallels, uint32_t count){
     for(int i = 0; i < count; i++){
         p_init_t(&models[i], 3, (uint32_t[]){2, 8, 1});
     }
+    
+    double **dataset = p_disc_tf_gen_dataset(4096);
 }
